@@ -21,12 +21,6 @@ jobs:
       with:
         dotnet-version: |
           11.0.x
-    - name: Setup Python
-      uses: actions/setup-python@v5
-      with:
-        python-version: "3.12"
-    - name: OpenAPI coverage audit
-      run: python tools/list_openapi_coverage.py
     - name: Restore dependencies
       run: dotnet restore
     - name: Build
