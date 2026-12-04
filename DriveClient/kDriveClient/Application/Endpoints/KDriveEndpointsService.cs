@@ -104,6 +104,9 @@ namespace kDriveClient.kDriveClient.Application.Endpoints
             return _api.SendTypedAsync(HttpMethod.Get, QueryStringBuilder.BuildPath($"/3/drive/{_driveId}/files/{directoryId}/files", query?.ToDictionary()), null, KDriveJsonContext.Default.KDriveNavigatorResponseKDriveFileSystemItem, ct);
         }
 
+        public Task<KDriveNavigatorResponse<KDriveFileSystemItem>?> GetCategoryFilesAsync(long categoryId, KDriveListQuery? query = null, CancellationToken ct = default)
+            => _api.SendTypedAsync(HttpMethod.Get, QueryStringBuilder.BuildPath($"/3/drive/{_driveId}/categories/{categoryId}/files", query?.ToDictionary()), null, KDriveJsonContext.Default.KDriveNavigatorResponseKDriveFileSystemItem, ct);
+
         public Task<KDriveNavigatorResponse<KDriveFileSystemItem>?> SearchFilesAsync(KDriveListQuery? query = null, CancellationToken ct = default)
         {
             return _api.SendTypedAsync(HttpMethod.Get, QueryStringBuilder.BuildPath($"/3/drive/{_driveId}/files/search", query?.ToDictionary()), null, KDriveJsonContext.Default.KDriveNavigatorResponseKDriveFileSystemItem, ct);
