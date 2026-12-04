@@ -57,4 +57,36 @@ namespace kDriveClient.Models
         [JsonPropertyName("file_id")]
         public long? FileId { get; set; }
     }
+
+    /// <summary>Request body for updating the private-directory size threshold.</summary>
+    public class KDrivePrivateDirectorySettingsRequest
+    {
+        [JsonPropertyName("size_threshold")]
+        public long? SizeThreshold { get; set; }
+    }
+
+    /// <summary>Request body for updating the storage report frequency.</summary>
+    public class KDriveStorageReportSettingsRequest
+    {
+        public string Frequency { get; set; } = string.Empty;
+    }
+
+    /// <summary>Request body for notifying users mentioned in a file comment or OnlyOffice document.</summary>
+    public class KDriveNotifyMentionedUsersRequest
+    {
+        public string Comment { get; set; } = string.Empty;
+        [JsonPropertyName("link_code")]
+        public string LinkCode { get; set; } = string.Empty;
+        [JsonPropertyName("link_type")]
+        public string LinkType { get; set; } = string.Empty;
+        [JsonPropertyName("user_ids")]
+        public long[] UserIds { get; set; } = [];
+    }
+
+    /// <summary>Request body for overriding a file or directory creation timestamp.</summary>
+    public class KDriveCreationDateRequest
+    {
+        [JsonPropertyName("created_at")]
+        public long CreatedAt { get; set; }
+    }
 }
