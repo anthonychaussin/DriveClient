@@ -20,6 +20,9 @@ namespace kDriveClient.kDriveClient
         public Task<KDriveNavigatorResponse<KDriveFileSystemItem>?> ListDirectoryFilesAsync(long directoryId, KDriveListQuery? query = null, CancellationToken ct = default)
             => EndpointsService.ListDirectoryFilesAsync(directoryId, query, ct);
 
+        public Task<KDriveNavigatorResponse<KDriveFileSystemItem>?> GetCategoryFilesAsync(long categoryId, KDriveListQuery? query = null, CancellationToken ct = default)
+            => EndpointsService.GetCategoryFilesAsync(categoryId, query, ct);
+
         public Task<KDriveNavigatorResponse<KDriveFileSystemItem>?> SearchFilesAsync(KDriveListQuery? query = null, CancellationToken ct = default)
             => EndpointsService.SearchFilesAsync(query, ct);
 
