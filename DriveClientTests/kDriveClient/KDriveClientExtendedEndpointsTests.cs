@@ -366,6 +366,45 @@ namespace kDriveClientTests.kDriveClient
             StringAssert.Contains(url, "directory_id=9");
         }
 
+        [TestMethod]
+        public async Task NewV3AndSettingsEndpoints_ShouldUseOfficialPaths()
+        {
+            var handler = new PathAwareRecordingHandler(path => path switch
+            {
+                "/2/drive/111/files/7/notify" => """{"result":"success","data":[]}""",
+                "/3/drive/111/files/7/hash" => """{"result":"success","data":{"hash":"xxh3:abc"}}""",
+                "/3/drive/111/files/7/created-at" => """{"result":"success","data":{"id":7,"name":"f.txt","type":"file"}}""",
+                _ => """{"result":"success","data":true}"""
+            });
+            var client = CreateClient(handler);
+
+            await client.UpdatePrivateDirectorySettingsAsync(new KDrivePrivateDirectorySettingsRequest { SizeThreshold = 1024 });
+            Assert.AreEqual("/2/drive/111/settings/files/private", handler.LastRequest!.RequestUri!.PathAndQuery);
+            await client.UpdateStorageReportSettingsAsync(new KDriveStorageReportSettingsRequest { Frequency = "weekly" });
+            Assert.AreEqual("/2/drive/111/settings/report/storage_report", handler.LastRequest!.RequestUri!.PathAndQuery);
+            await client.NotifyMentionedUsersAsync(7, new KDriveNotifyMentionedUsersRequest { Comment = "Hi", LinkCode = "abc1", LinkType = "comment", UserIds = [9] });
+            Assert.AreEqual("/2/drive/111/files/7/notify", handler.LastRequest!.RequestUri!.PathAndQuery);
+            await client.GetFileHashV3Async(7);
+            Assert.AreEqual("/3/drive/111/files/7/hash", handler.LastRequest!.RequestUri!.PathAndQuery);
+            await client.UpdateFileCreationDateAsync(7, 1700000000);
+            Assert.AreEqual("/3/drive/111/files/7/created-at", handler.LastRequest!.RequestUri!.PathAndQuery);
+            StringAssert.Contains(handler.LastRequestBody!, "\"created_at\":1700000000");
+        }
+
+        [TestMethod]
+        public async Task GetCategoryFilesAsync_ShouldUseV3CategoryPath()
+        {
+            var handler = new RecordingHandler(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("{\"result\":\"success\",\"data\":[],\"cursor\":null,\"has_more\":false,\"response_at\":1}", Encoding.UTF8, "application/json")
+            });
+            var client = CreateClient(handler);
+
+            await client.GetCategoryFilesAsync(12);
+
+            Assert.AreEqual("/3/drive/111/categories/12/files", handler.LastRequest!.RequestUri!.PathAndQuery);
+        }
+
         private static KDriveClient CreateClient(HttpMessageHandler handler)
         {
             var options = new KDriveUploadOptions { UseAutoChunkSize = false, ChunkSize = 1024 * 1024 };
@@ -388,6 +427,25 @@ namespace kDriveClientTests.kDriveClient
                 if (request.Content is not null)
                     LastRequestBody = await request.Content.ReadAsStringAsync(cancellationToken);
                 return response;
+            }
+        }
+
+        private sealed class PathAwareRecordingHandler(Func<string, string> responseFactory) : HttpMessageHandler
+        {
+            public HttpRequestMessage? LastRequest { get; private set; }
+            public string? LastRequestBody { get; private set; }
+
+            protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+            {
+                LastRequest = request;
+                if (request.Content is not null)
+                    LastRequestBody = await request.Content.ReadAsStringAsync(cancellationToken);
+
+                var path = request.RequestUri!.PathAndQuery;
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(responseFactory(path), Encoding.UTF8, "application/json")
+                };
             }
         }
     }

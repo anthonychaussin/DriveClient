@@ -13,6 +13,7 @@ namespace kDriveClient.kDriveClient.Application.Endpoints
         Task<KDriveResourceResponse<KDriveFileSystemItem>?> GetFileDetailsAsync(long fileId, string? with = null, CancellationToken ct = default);
 
         Task<KDriveNavigatorResponse<KDriveFileSystemItem>?> ListDirectoryFilesAsync(long directoryId, KDriveListQuery? query = null, CancellationToken ct = default);
+        Task<KDriveNavigatorResponse<KDriveFileSystemItem>?> GetCategoryFilesAsync(long categoryId, KDriveListQuery? query = null, CancellationToken ct = default);
 
         Task<KDriveNavigatorResponse<KDriveFileSystemItem>?> SearchFilesAsync(KDriveListQuery? query = null, CancellationToken ct = default);
 

@@ -98,6 +98,21 @@ namespace kDriveClient.kDriveClient.Application.Endpoints
         public Task<KDriveResourceResponse<KDriveFileHash>?> GetFileHashAsync(long fileId, CancellationToken ct = default)
             => _api.SendTypedAsync(HttpMethod.Get, $"/2/drive/{_driveId}/files/{fileId}/hash", null, KDriveJsonContext.Default.KDriveResourceResponseKDriveFileHash, ct);
 
+        public Task<KDriveResourceResponse<KDriveFileHash>?> GetFileHashV3Async(long fileId, CancellationToken ct = default)
+            => _api.SendTypedAsync(HttpMethod.Get, $"/3/drive/{_driveId}/files/{fileId}/hash", null, KDriveJsonContext.Default.KDriveResourceResponseKDriveFileHash, ct);
+
+        public Task<KDriveResourceResponse<KDriveFileSystemItem>?> UpdateFileCreationDateAsync(long fileId, long createdAt, CancellationToken ct = default)
+        {
+            var payload = new KDriveCreationDateRequest { CreatedAt = createdAt };
+            return _api.SendTypedAsync(HttpMethod.Post, $"/3/drive/{_driveId}/files/{fileId}/created-at", payload, KDriveJsonContext.Default.KDriveResourceResponseKDriveFileSystemItem, ct);
+        }
+
+        public Task<KDriveResourceResponse<List<KDriveFeedbackResource>>?> NotifyMentionedUsersAsync(long fileId, KDriveNotifyMentionedUsersRequest payload, CancellationToken ct = default)
+        {
+            ArgumentNullException.ThrowIfNull(payload);
+            return _api.SendTypedAsync(HttpMethod.Post, $"/2/drive/{_driveId}/files/{fileId}/notify", payload, KDriveJsonContext.Default.KDriveResourceResponseListKDriveFeedbackResource, ct);
+        }
+
         public Task<KDriveResourceResponse<KDriveFileSizeInfo>?> GetFileSizesAsync(long fileId, CancellationToken ct = default)
             => _api.SendTypedAsync(HttpMethod.Get, $"/2/drive/{_driveId}/files/{fileId}/sizes", null, KDriveJsonContext.Default.KDriveResourceResponseKDriveFileSizeInfo, ct);
 
@@ -208,6 +223,18 @@ namespace kDriveClient.kDriveClient.Application.Endpoints
         public Task<KDriveResourceResponse<KDriveDriveSettings>?> GetDriveSettingsAsync(CancellationToken ct = default)
             => _api.SendTypedAsync(HttpMethod.Get, $"/2/drive/{_driveId}/settings", null, KDriveJsonContext.Default.KDriveResourceResponseKDriveDriveSettings, ct);
 
+        public Task<KDriveResourceResponse<bool>?> UpdatePrivateDirectorySettingsAsync(KDrivePrivateDirectorySettingsRequest payload, CancellationToken ct = default)
+        {
+            ArgumentNullException.ThrowIfNull(payload);
+            return _api.SendTypedAsync(HttpMethod.Put, $"/2/drive/{_driveId}/settings/files/private", payload, KDriveJsonContext.Default.KDriveResourceResponseBoolean, ct);
+        }
+
+        public Task<KDriveResourceResponse<bool>?> UpdateStorageReportSettingsAsync(KDriveStorageReportSettingsRequest payload, CancellationToken ct = default)
+        {
+            ArgumentNullException.ThrowIfNull(payload);
+            return _api.SendTypedAsync(HttpMethod.Put, $"/2/drive/{_driveId}/settings/report/storage_report", payload, KDriveJsonContext.Default.KDriveResourceResponseBoolean, ct);
+        }
+
         public Task<KDrivePagedResponse<KDriveDriveInvitation>?> GetDriveInvitationsAsync(KDriveListQuery? query = null, CancellationToken ct = default)
             => _api.SendTypedAsync(HttpMethod.Get, QueryStringBuilder.BuildPath($"/2/drive/{_driveId}/users/invitation", query?.ToDictionary()), null, KDriveJsonContext.Default.KDrivePagedResponseKDriveDriveInvitation, ct);
 
@@ -236,7 +263,7 @@ namespace kDriveClient.kDriveClient.Application.Endpoints
             => CheckFilesExistAsync(ids, ct);
 
         public Task<KDriveResourceResponse<KDriveFileHash>?> GetItemHashAsync(long fileId, CancellationToken ct = default)
-            => GetFileHashAsync(fileId, ct);
+            => GetFileHashV3Async(fileId, ct);
 
         public Task<KDriveResourceResponse<KDriveFileSizeInfo>?> GetItemSizesAsync(long fileId, CancellationToken ct = default)
             => GetFileSizesAsync(fileId, ct);

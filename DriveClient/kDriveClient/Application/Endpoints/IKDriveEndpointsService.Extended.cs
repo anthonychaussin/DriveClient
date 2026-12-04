@@ -21,6 +21,9 @@ namespace kDriveClient.kDriveClient.Application.Endpoints
         Task<KDriveResourceResponse<List<KDriveFeedbackResource>>?> CheckFilesExistAsync(IEnumerable<long> ids, CancellationToken ct = default);
 
         Task<KDriveResourceResponse<KDriveFileHash>?> GetFileHashAsync(long fileId, CancellationToken ct = default);
+        Task<KDriveResourceResponse<KDriveFileHash>?> GetFileHashV3Async(long fileId, CancellationToken ct = default);
+        Task<KDriveResourceResponse<KDriveFileSystemItem>?> UpdateFileCreationDateAsync(long fileId, long createdAt, CancellationToken ct = default);
+        Task<KDriveResourceResponse<List<KDriveFeedbackResource>>?> NotifyMentionedUsersAsync(long fileId, KDriveNotifyMentionedUsersRequest payload, CancellationToken ct = default);
 
         Task<KDriveResourceResponse<KDriveFileSizeInfo>?> GetFileSizesAsync(long fileId, CancellationToken ct = default);
 
@@ -61,6 +64,8 @@ namespace kDriveClient.kDriveClient.Application.Endpoints
         Task<KDriveResourceResponse<KDriveDriveDetail>?> GetDriveAsync(KDriveListQuery? query = null, CancellationToken ct = default);
 
         Task<KDriveResourceResponse<KDriveDriveSettings>?> GetDriveSettingsAsync(CancellationToken ct = default);
+        Task<KDriveResourceResponse<bool>?> UpdatePrivateDirectorySettingsAsync(KDrivePrivateDirectorySettingsRequest payload, CancellationToken ct = default);
+        Task<KDriveResourceResponse<bool>?> UpdateStorageReportSettingsAsync(KDriveStorageReportSettingsRequest payload, CancellationToken ct = default);
 
         Task<KDrivePagedResponse<KDriveDriveInvitation>?> GetDriveInvitationsAsync(KDriveListQuery? query = null, CancellationToken ct = default);
 

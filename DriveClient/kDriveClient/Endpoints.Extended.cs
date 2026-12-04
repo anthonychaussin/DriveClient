@@ -31,6 +31,15 @@ namespace kDriveClient.kDriveClient
         public Task<KDriveResourceResponse<KDriveFileHash>?> GetFileHashAsync(long fileId, CancellationToken ct = default)
             => EndpointsService.GetFileHashAsync(fileId, ct);
 
+        public Task<KDriveResourceResponse<KDriveFileHash>?> GetFileHashV3Async(long fileId, CancellationToken ct = default)
+            => EndpointsService.GetFileHashV3Async(fileId, ct);
+
+        public Task<KDriveResourceResponse<KDriveFileSystemItem>?> UpdateFileCreationDateAsync(long fileId, long createdAt, CancellationToken ct = default)
+            => EndpointsService.UpdateFileCreationDateAsync(fileId, createdAt, ct);
+
+        public Task<KDriveResourceResponse<List<KDriveFeedbackResource>>?> NotifyMentionedUsersAsync(long fileId, KDriveNotifyMentionedUsersRequest payload, CancellationToken ct = default)
+            => EndpointsService.NotifyMentionedUsersAsync(fileId, payload, ct);
+
         public Task<KDriveResourceResponse<KDriveFileSizeInfo>?> GetFileSizesAsync(long fileId, CancellationToken ct = default)
             => EndpointsService.GetFileSizesAsync(fileId, ct);
 
@@ -90,6 +99,12 @@ namespace kDriveClient.kDriveClient
 
         public Task<KDriveResourceResponse<KDriveDriveSettings>?> GetDriveSettingsAsync(CancellationToken ct = default)
             => EndpointsService.GetDriveSettingsAsync(ct);
+
+        public Task<KDriveResourceResponse<bool>?> UpdatePrivateDirectorySettingsAsync(KDrivePrivateDirectorySettingsRequest payload, CancellationToken ct = default)
+            => EndpointsService.UpdatePrivateDirectorySettingsAsync(payload, ct);
+
+        public Task<KDriveResourceResponse<bool>?> UpdateStorageReportSettingsAsync(KDriveStorageReportSettingsRequest payload, CancellationToken ct = default)
+            => EndpointsService.UpdateStorageReportSettingsAsync(payload, ct);
 
         public Task<KDrivePagedResponse<KDriveDriveInvitation>?> GetDriveInvitationsAsync(KDriveListQuery? query = null, CancellationToken ct = default)
             => EndpointsService.GetDriveInvitationsAsync(query, ct);
